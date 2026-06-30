@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%">
+  <defs>
+    <!-- Dark Cover Gradient -->
+    <linearGradient id="dark-cover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+
+    <!-- Glowing Page Lines -->
+    <linearGradient id="line-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#1D4ED8" stop-opacity="0.1" />
+    </linearGradient>
+
+    <!-- Metallic Binder Ring -->
+    <linearGradient id="ring-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#94A3B8" />
+      <stop offset="50%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+
+    <!-- Neon Left Wing -->
+    <linearGradient id="neon-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F5FF" />
+      <stop offset="100%" stop-color="#00D2FF" />
+    </linearGradient>
+
+    <!-- Neon Right Wing -->
+    <linearGradient id="neon-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D2FF" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+
+    <!-- Glow Shadow -->
+    <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#00F5FF" flood-opacity="0.3" />
+    </filter>
+  </defs>
+
+  <!-- Notebook Cover -->
+  <rect x="22" y="16" width="84" height="96" rx="10" fill="url(#dark-cover)" stroke="#334155" stroke-width="1.5" />
+
+  <!-- Notebook Page (Dark Mode Theme) -->
+  <rect x="28" y="20" width="74" height="88" rx="6" fill="#0B0F19" />
+
+  <!-- Notebook Grid Lines -->
+  <rect x="36" y="32" width="58" height="2" fill="url(#line-glow)" />
+  <rect x="36" y="44" width="58" height="2" fill="url(#line-glow)" />
+  <rect x="36" y="56" width="58" height="2" fill="url(#line-glow)" />
+  <rect x="36" y="68" width="58" height="2" fill="url(#line-glow)" />
+  <rect x="36" y="80" width="58" height="2" fill="url(#line-glow)" />
+  <rect x="36" y="92" width="58" height="2" fill="url(#line-glow)" />
+
+  <!-- Page Holes -->
+  <circle cx="25" cy="32" r="2.5" fill="#0F172A" />
+  <circle cx="25" cy="48" r="2.5" fill="#0F172A" />
+  <circle cx="25" cy="64" r="2.5" fill="#0F172A" />
+  <circle cx="25" cy="80" r="2.5" fill="#0F172A" />
+  <circle cx="25" cy="96" r="2.5" fill="#0F172A" />
+
+  <!-- Binder Rings -->
+  <path d="M 16 30 C 16 26, 25 26, 25 32 C 25 38, 16 38, 16 34" fill="none" stroke="url(#ring-dark)" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 16 46 C 16 42, 25 42, 25 48 C 25 54, 16 54, 16 50" fill="none" stroke="url(#ring-dark)" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 16 62 C 16 58, 25 58, 25 64 C 25 70, 16 70, 16 66" fill="none" stroke="url(#ring-dark)" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 16 78 C 16 74, 25 74, 25 80 C 25 86, 16 86, 16 82" fill="none" stroke="url(#ring-dark)" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 16 94 C 16 90, 25 90, 25 96 C 25 102, 16 102, 16 98" fill="none" stroke="url(#ring-dark)" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Neon Glowing Dart Logo Centered -->
+  <g transform="translate(48, 42) scale(1.1)" filter="url(#neon-glow)">
+    <!-- Left Wing -->
+    <path d="M16 0 L0 16 L16 32 Z" fill="url(#neon-left)" />
+    <!-- Right Wing -->
+    <path d="M16 0 L32 16 L16 32 Z" fill="url(#neon-right)" />
+    <!-- Overlapping shape -->
+    <path d="M16 0 L32 16 L16 16 Z" fill="#1E3A8A" opacity="0.85" />
+  </g>
+</svg>

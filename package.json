@@ -1,0 +1,193 @@
+{
+  "name": "dartlab-vscode",
+  "displayName": "DartLab",
+  "description": "VS Code support for Dart Notebooks (.dnb), featuring rich rendering, interactive outputs, and persistent cell execution.",
+  "version": "0.1.0",
+  "icon": "resources/dnb.png",
+  "publisher": "dartlab",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Notebooks",
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onNotebook:dnb-notebook"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "notebookRenderer": [
+      {
+        "id": "dartlab-table-renderer",
+        "displayName": "DartLab Table Renderer",
+        "entrypoint": "./out/renderers/tableRenderer.js",
+        "mimeTypes": [
+          "application/vnd.code.notebook.table"
+        ]
+      },
+      {
+        "id": "dartlab-image-renderer",
+        "displayName": "DartLab Image Renderer",
+        "entrypoint": "./out/renderers/imageRenderer.js",
+        "mimeTypes": [
+          "image/png",
+          "image/jpeg",
+          "image/gif",
+          "image/svg+xml",
+          "image/webp"
+        ]
+      },
+      {
+        "id": "dartlab-html-renderer",
+        "displayName": "DartLab HTML Renderer",
+        "entrypoint": "./out/renderers/htmlRenderer.js",
+        "mimeTypes": [
+          "text/html"
+        ]
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "dartlab-sidebar",
+          "title": "DartLab",
+          "icon": "resources/dnb.svg"
+        }
+      ]
+    },
+    "views": {
+      "dartlab-sidebar": [
+        {
+          "id": "dartlab-variables",
+          "name": "Variables",
+          "type": "tree"
+        },
+        {
+          "id": "dartlab-kernel-status",
+          "name": "Kernel Status",
+          "type": "tree"
+        }
+      ]
+    },
+    "notebooks": [
+      {
+        "type": "dnb-notebook",
+        "displayName": "Dart Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.dnb"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "languages": [
+      {
+        "id": "dart-notebook",
+        "aliases": [
+          "Dart Notebook",
+          "DNB"
+        ],
+        "extensions": [
+          ".dnb"
+        ],
+        "icon": {
+          "dark": "./resources/dnb-dark.svg",
+          "light": "./resources/dnb-light.svg"
+        }
+      }
+    ],
+    "configuration": {
+      "title": "Dart Notebook",
+      "properties": {
+        "dnb.execution.sandbox": {
+          "type": "boolean",
+          "default": true,
+          "description": "Execute cells in a sandboxed Dart VM process."
+        },
+        "dnb.rendering.maxOutputSize": {
+          "type": "number",
+          "default": 100,
+          "description": "Maximum cell output size in MB before warning."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "dartlab.restartKernel",
+        "title": "Restart Kernel",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dartlab.interruptKernel",
+        "title": "Interrupt Execution",
+        "icon": "$(terminate)"
+      },
+      {
+        "command": "dartlab.shutdownKernel",
+        "title": "Shutdown Kernel",
+        "icon": "$(stop)"
+      },
+      {
+        "command": "dartlab.clearOutputs",
+        "title": "Clear Outputs",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "dartlab.refreshVariables",
+        "title": "Refresh Variables",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "notebook/toolbar": [
+        {
+          "command": "dartlab.interruptKernel",
+          "when": "notebookType == dnb-notebook",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dartlab.restartKernel",
+          "when": "notebookType == dnb-notebook",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dartlab.shutdownKernel",
+          "when": "notebookType == dnb-notebook",
+          "group": "navigation@3"
+        },
+        {
+          "command": "dartlab.clearOutputs",
+          "when": "notebookType == dnb-notebook",
+          "group": "navigation@4"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "dartlab.refreshVariables",
+          "when": "view == dartlab-variables",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && tsc -p src/renderers/tsconfig.json",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/assert": "^1.5.11",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^18.11.18",
+    "@types/vscode": "^1.75.0",
+    "@vscode/test-electron": "^3.0.0",
+    "assert": "^2.1.0",
+    "mocha": "^11.7.6",
+    "typescript": "^5.0.4",
+    "undici-types": "^8.5.0"
+  }
+}
