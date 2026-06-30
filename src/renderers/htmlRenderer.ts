@@ -19,7 +19,7 @@ export type ActivationFunction = (context: RendererContext) => RendererApi | Pro
 
 export const activate: ActivationFunction = (context) => {
   return {
-    renderOutputItem(outputItem, element) {
+    renderOutputItem(outputItem, element, signal) {
       try {
         const htmlContent = outputItem.text();
 
@@ -27,7 +27,7 @@ export const activate: ActivationFunction = (context) => {
         const container = document.createElement('div');
         container.className = 'dartlab-html-container';
 
-        // Styling
+        // Styling with VS Code variables and background themes
         const style = document.createElement('style');
         style.textContent = `
           .dartlab-html-container {
@@ -52,10 +52,10 @@ export const activate: ActivationFunction = (context) => {
             display: flex;
             align-items: center;
             gap: 6px;
-            background: rgba(30, 30, 30, 0.85);
+            background: var(--vscode-editor-background, rgba(30, 30, 30, 0.85));
+            border: 1px solid var(--vscode-widget-border, rgba(255, 255, 255, 0.1));
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 4px 8px;
             border-radius: 20px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
@@ -72,7 +72,7 @@ export const activate: ActivationFunction = (context) => {
           .dartlab-html-btn {
             background: transparent;
             border: none;
-            color: #e0e0e0;
+            color: var(--vscode-editor-foreground, #e0e0e0);
             padding: 6px 10px;
             font-size: 11px;
             font-weight: 500;
@@ -84,8 +84,8 @@ export const activate: ActivationFunction = (context) => {
             transition: background-color 0.2s, color 0.2s, transform 0.1s;
           }
           .dartlab-html-btn:hover {
-            background-color: rgba(255, 255, 255, 0.15);
-            color: #ffffff;
+            background-color: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.15));
+            color: var(--vscode-editor-foreground, #ffffff);
           }
           .dartlab-html-btn:active {
             transform: scale(0.95);
@@ -94,11 +94,35 @@ export const activate: ActivationFunction = (context) => {
             background-color: var(--vscode-button-background, #0e639c);
             color: var(--vscode-button-foreground, #ffffff);
           }
+
+          .dartlab-html-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--vscode-editor-foreground, #e0e0e0);
+            padding: 6px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, color 0.2s, transform 0.1s;
+          }
+          .dartlab-html-icon-btn:hover {
+            background-color: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.15));
+            color: var(--vscode-editor-foreground, #ffffff);
+          }
+          .dartlab-html-icon-btn:active {
+            transform: scale(0.9);
+          }
+          .dartlab-html-icon-btn.active {
+            background-color: var(--vscode-button-background, #0e639c);
+            color: var(--vscode-button-foreground, #ffffff);
+          }
           
           .dartlab-html-divider {
             width: 1px;
             height: 16px;
-            background-color: rgba(255, 255, 255, 0.15);
+            background-color: var(--vscode-widget-border, rgba(255, 255, 255, 0.15));
             margin: 0 4px;
           }
 
@@ -109,14 +133,34 @@ export const activate: ActivationFunction = (context) => {
             min-height: 100px;
             display: block;
             border: none;
-            background: #ffffff; /* Default white background for typical HTML snippets */
             transition: background-color 0.3s;
           }
+
           .dartlab-html-iframe {
             width: 100%;
             height: 100px;
             border: none;
             display: block;
+          }
+
+          /* Checkerboard Background */
+          .bg-checkerboard {
+            background-color: #333333;
+            background-image: 
+              linear-gradient(45deg, #282828 25%, transparent 25%), 
+              linear-gradient(-45deg, #282828 25%, transparent 25%), 
+              linear-gradient(45deg, transparent 75%, #282828 75%), 
+              linear-gradient(-45deg, transparent 75%, #282828 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+          }
+          .bg-dark {
+            background-color: #121212 !important;
+            background-image: none !important;
+          }
+          .bg-light {
+            background-color: #f5f5f5 !important;
+            background-image: none !important;
           }
 
           .dartlab-html-source-wrapper {
@@ -153,25 +197,47 @@ export const activate: ActivationFunction = (context) => {
         btnSource.title = 'Show HTML Source';
         btnSource.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg> Code`;
 
-        // Divider
-        const divider = document.createElement('div');
-        divider.className = 'dartlab-html-divider';
-
         // Copy Button
         const btnCopy = document.createElement('button');
         btnCopy.className = 'dartlab-html-btn';
         btnCopy.title = 'Copy HTML Source';
         btnCopy.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy`;
 
+        // Background switching controls (Grid, Dark, Light)
+        const btnBgGrid = document.createElement('button');
+        btnBgGrid.className = 'dartlab-html-icon-btn';
+        btnBgGrid.title = 'Checkerboard Background';
+        btnBgGrid.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path></svg>`;
+
+        const btnBgDark = document.createElement('button');
+        btnBgDark.className = 'dartlab-html-icon-btn';
+        btnBgDark.title = 'Dark Background';
+        btnBgDark.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+        const btnBgLight = document.createElement('button');
+        btnBgLight.className = 'dartlab-html-icon-btn active'; // Default to light background
+        btnBgLight.title = 'Light Background';
+        btnBgLight.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+
+        const divider1 = document.createElement('div');
+        divider1.className = 'dartlab-html-divider';
+
+        const divider2 = document.createElement('div');
+        divider2.className = 'dartlab-html-divider';
+
         toolbar.appendChild(btnPreview);
         toolbar.appendChild(btnSource);
-        toolbar.appendChild(divider);
+        toolbar.appendChild(divider1);
+        toolbar.appendChild(btnBgGrid);
+        toolbar.appendChild(btnBgDark);
+        toolbar.appendChild(btnBgLight);
+        toolbar.appendChild(divider2);
         toolbar.appendChild(btnCopy);
         container.appendChild(toolbar);
 
         // Preview Wrapper with iframe (isolated sandbox)
         const previewWrapper = document.createElement('div');
-        previewWrapper.className = 'dartlab-html-preview-wrapper';
+        previewWrapper.className = 'dartlab-html-preview-wrapper bg-light'; // Default to Light
 
         const iframe = document.createElement('iframe');
         iframe.className = 'dartlab-html-iframe';
@@ -239,15 +305,18 @@ export const activate: ActivationFunction = (context) => {
           doc.close();
         };
 
-        // Listen for height updates from the iframe sandbox
-        window.addEventListener('message', (e) => {
+        // Message Listener to update height dynamically
+        const messageListener = (e: MessageEvent) => {
           if (e.data && e.data.type === 'dartlab-html-height-change') {
             // Validate message sender belongs to this specific iframe
             if (iframe.contentWindow === e.source) {
               iframe.style.height = `${e.data.height}px`;
             }
           }
-        });
+        };
+
+        // Listen for height updates from the iframe sandbox
+        window.addEventListener('message', messageListener);
 
         // Trigger iframe write
         writeIframeContent();
@@ -258,6 +327,11 @@ export const activate: ActivationFunction = (context) => {
           btnSource.className = 'dartlab-html-btn';
           previewWrapper.style.display = 'block';
           sourceWrapper.style.display = 'none';
+          
+          btnBgGrid.style.display = 'inline-flex';
+          btnBgDark.style.display = 'inline-flex';
+          btnBgLight.style.display = 'inline-flex';
+          divider1.style.display = 'block';
         };
 
         btnSource.onclick = () => {
@@ -265,22 +339,62 @@ export const activate: ActivationFunction = (context) => {
           btnSource.className = 'dartlab-html-btn active';
           previewWrapper.style.display = 'none';
           sourceWrapper.style.display = 'block';
+
+          // Hide background switches in code view
+          btnBgGrid.style.display = 'none';
+          btnBgDark.style.display = 'none';
+          btnBgLight.style.display = 'none';
+          divider1.style.display = 'none';
+        };
+
+        // Background theme switches
+        btnBgGrid.onclick = () => {
+          previewWrapper.className = 'dartlab-html-preview-wrapper bg-checkerboard';
+          btnBgGrid.className = 'dartlab-html-icon-btn active';
+          btnBgDark.className = 'dartlab-html-icon-btn';
+          btnBgLight.className = 'dartlab-html-icon-btn';
+        };
+
+        btnBgDark.onclick = () => {
+          previewWrapper.className = 'dartlab-html-preview-wrapper bg-dark';
+          btnBgGrid.className = 'dartlab-html-icon-btn';
+          btnBgDark.className = 'dartlab-html-icon-btn active';
+          btnBgLight.className = 'dartlab-html-icon-btn';
+        };
+
+        btnBgLight.onclick = () => {
+          previewWrapper.className = 'dartlab-html-preview-wrapper bg-light';
+          btnBgGrid.className = 'dartlab-html-icon-btn';
+          btnBgDark.className = 'dartlab-html-icon-btn';
+          btnBgLight.className = 'dartlab-html-icon-btn active';
         };
 
         btnCopy.onclick = async () => {
           try {
             await navigator.clipboard.writeText(htmlContent);
-            const originalText = btnCopy.textContent;
             btnCopy.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!`;
             btnCopy.style.color = '#4CAF50';
             setTimeout(() => {
               btnCopy.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy`;
-              btnCopy.style.color = '#e0e0e0';
+              btnCopy.style.color = 'var(--vscode-editor-foreground, #e0e0e0)';
             }, 2000);
           } catch (err) {
             console.error('Failed to copy HTML code:', err);
           }
         };
+
+        // Dispose listener using AbortSignal to avoid memory leaks
+        if (signal) {
+          signal.addEventListener('abort', () => {
+            window.removeEventListener('message', messageListener);
+            btnPreview.onclick = null;
+            btnSource.onclick = null;
+            btnBgGrid.onclick = null;
+            btnBgDark.onclick = null;
+            btnBgLight.onclick = null;
+            btnCopy.onclick = null;
+          });
+        }
 
       } catch (err) {
         element.textContent = 'Error rendering HTML: ' + String(err);

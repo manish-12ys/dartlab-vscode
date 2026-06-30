@@ -19,7 +19,7 @@ export type ActivationFunction = (context: RendererContext) => RendererApi | Pro
 
 export const activate: ActivationFunction = (context) => {
   return {
-    renderOutputItem(outputItem, element) {
+    renderOutputItem(outputItem, element, signal) {
       try {
         const mimeType = outputItem.mime;
         const bytes = outputItem.data();
@@ -128,10 +128,10 @@ export const activate: ActivationFunction = (context) => {
             display: flex;
             align-items: center;
             gap: 6px;
-            background: rgba(30, 30, 30, 0.85);
+            background: var(--vscode-editor-background, rgba(30, 30, 30, 0.85));
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--vscode-widget-border, rgba(255, 255, 255, 0.1));
             padding: 4px 8px;
             border-radius: 20px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
@@ -148,7 +148,7 @@ export const activate: ActivationFunction = (context) => {
           .dartlab-toolbar-btn {
             background: transparent;
             border: none;
-            color: #e0e0e0;
+            color: var(--vscode-editor-foreground, #e0e0e0);
             padding: 6px;
             border-radius: 50%;
             cursor: pointer;
@@ -158,8 +158,8 @@ export const activate: ActivationFunction = (context) => {
             transition: background-color 0.2s, color 0.2s, transform 0.1s;
           }
           .dartlab-toolbar-btn:hover {
-            background-color: rgba(255, 255, 255, 0.15);
-            color: #ffffff;
+            background-color: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.15));
+            color: var(--vscode-editor-foreground, #ffffff);
           }
           .dartlab-toolbar-btn:active {
             transform: scale(0.92);
@@ -168,7 +168,7 @@ export const activate: ActivationFunction = (context) => {
           .dartlab-toolbar-divider {
             width: 1px;
             height: 16px;
-            background-color: rgba(255, 255, 255, 0.15);
+            background-color: var(--vscode-widget-border, rgba(255, 255, 255, 0.15));
             margin: 0 4px;
           }
 
@@ -177,11 +177,11 @@ export const activate: ActivationFunction = (context) => {
             position: absolute;
             bottom: 12px;
             left: 12px;
-            background: rgba(30, 30, 30, 0.75);
+            background: var(--vscode-editor-background, rgba(30, 30, 30, 0.75));
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #cccccc;
+            border: 1px solid var(--vscode-widget-border, rgba(255, 255, 255, 0.08));
+            color: var(--vscode-editor-foreground, #cccccc);
             padding: 4px 10px;
             font-size: 11px;
             border-radius: 12px;
@@ -342,16 +342,42 @@ export const activate: ActivationFunction = (context) => {
           e.preventDefault();
         };
 
-        window.addEventListener('mousemove', (e) => {
+        const onMouseMove = (e: MouseEvent) => {
           if (!isDragging) return;
-          panX = e.clientX - startX;
-          panY = e.clientY - startY;
-          updateTransform();
-        });
+          
+          const newPanX = e.clientX - startX;
+          const newPanY = e.clientY - startY;
 
-        window.addEventListener('mouseup', () => {
+          // Limit panning so the image stays partially within the container bounds
+          const rect = wrapper.getBoundingClientRect();
+          const limitX = rect.width * 0.9;
+          const limitY = rect.height * 0.9;
+
+          panX = Math.max(-limitX, Math.min(limitX, newPanX));
+          panY = Math.max(-limitY, Math.min(limitY, newPanY));
+          
+          updateTransform();
+        };
+
+        const onMouseUp = () => {
           isDragging = false;
-        });
+        };
+
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+
+        // Mouse Wheel Zoom implementation
+        const onWheel = (e: WheelEvent) => {
+          e.preventDefault();
+          const zoomFactor = 1.08;
+          if (e.deltaY < 0) {
+            zoom = Math.min(zoom * zoomFactor, 8.0);
+          } else {
+            zoom = Math.max(zoom / zoomFactor, 0.25);
+          }
+          updateTransform();
+        };
+        wrapper.addEventListener('wheel', onWheel, { passive: false });
 
         // Load meta info details (dimensions)
         img.onload = () => {
@@ -367,7 +393,7 @@ export const activate: ActivationFunction = (context) => {
             btnCopy.style.color = '#4CAF50';
             setTimeout(() => {
               btnCopy.title = originalText;
-              btnCopy.style.color = '#e0e0e0';
+              btnCopy.style.color = 'var(--vscode-editor-foreground, #e0e0e0)';
             }, 2000);
           } catch (err) {
             console.error('Failed to copy image payload:', err);
@@ -384,6 +410,25 @@ export const activate: ActivationFunction = (context) => {
           a.click();
           document.body.removeChild(a);
         };
+
+        // Cleanup on abort to completely prevent memory leaks
+        if (signal) {
+          signal.addEventListener('abort', () => {
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+            wrapper.removeEventListener('wheel', onWheel);
+            
+            btnZoomIn.onclick = null;
+            btnZoomOut.onclick = null;
+            btnReset.onclick = null;
+            btnBgGrid.onclick = null;
+            btnBgDark.onclick = null;
+            btnBgLight.onclick = null;
+            btnCopy.onclick = null;
+            btnDownload.onclick = null;
+            wrapper.onmousedown = null;
+          });
+        }
 
       } catch (err) {
         element.textContent = 'Error rendering image: ' + String(err);
