@@ -2,7 +2,7 @@
   "name": "dartlab-vscode",
   "displayName": "DartLab Notebooks",
   "description": "VS Code support for Dart Notebooks (.dnb), featuring rich rendering, interactive outputs, and persistent cell execution.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "icon": "resources/dnb.png",
   "publisher": "dartlab",
   "engines": {
