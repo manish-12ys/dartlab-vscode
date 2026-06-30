@@ -108,7 +108,7 @@ export class DnbController implements vscode.Disposable {
               name: err.name || 'Error',
               message: err.message || '',
               stack: err.stackTrace || ''
-            }, 'application/x.notebook.error-traceback')
+            }, 'application/vnd.code.notebook.error')
           ]));
         }
         execution.end(false, Date.now());
@@ -122,7 +122,7 @@ export class DnbController implements vscode.Disposable {
           name: 'ExecutionError',
           message: err.message || String(err),
           stack: err.stack || ''
-        }, 'application/x.notebook.error-traceback')
+        }, 'application/vnd.code.notebook.error')
       ]));
       execution.end(false, Date.now());
     } finally {

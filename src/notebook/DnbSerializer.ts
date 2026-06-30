@@ -151,7 +151,7 @@ export class DnbNotebookSerializer implements vscode.NotebookSerializer {
           name: out.name || 'Error',
           message: out.message || '',
           stack: out.stackTrace || ''
-        }, 'application/x.notebook.error-traceback');
+        }, 'application/vnd.code.notebook.error');
         break;
       default:
         // Graceful degradation
@@ -248,7 +248,7 @@ export class DnbNotebookSerializer implements vscode.NotebookSerializer {
       }
     }
     
-    if (mime === 'application/x.notebook.error-traceback') {
+    if (mime === 'application/vnd.code.notebook.error' || mime === 'application/x.notebook.error-traceback') {
       try {
         const parsed = JSON.parse(decoder.decode(primaryItem.data));
         return {
